@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MINESWEEPER: FRONTIER</title>
+<style>
+:root{--bg:#0b1220;--panel:#121e30;--panel2:#182840;--line:#2a405c;--text:#e9f2ff;--muted:#8fa5bf;--accent:#62d6b5;--gold:#f5c76a;--danger:#ff657a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a3150 0,#0b1220 58%);color:var(--text);font-family:Inter,"Noto Sans KR",system-ui,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:inherit}.wrap{max-width:1120px;margin:auto;padding:24px 18px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#5de0bd,#267f86);font-size:25px;box-shadow:0 8px 25px #1db99a33}
+h1{font-size:clamp(19px,3vw,27px);letter-spacing:1.5px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:2px}.top-actions{display:flex;gap:8px}.btn{padding:10px 14px;border-radius:10px;background:#243953;border:1px solid #38516f;font-weight:700}.btn:hover{filter:brightness(1.15)}.btn.primary{background:linear-gradient(135deg,#48c9a8,#238c8c);color:#071b20;border:0}
+.dashboard{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px}.stat,.panel{background:linear-gradient(180deg,#16263b,#111d2e);border:1px solid var(--line);border-radius:14px}.stat{padding:13px 15px}.stat small{display:block;color:var(--muted);font-size:11px;letter-spacing:1px}.stat strong{display:block;font-size:23px;margin-top:4px;font-variant-numeric:tabular-nums}.stat .tiny{font-size:11px;color:var(--muted);margin-top:2px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:start}.game-panel{padding:14px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}.mode{display:flex;gap:6px}.mode button{font-size:12px;padding:8px 11px;border-radius:9px;background:#1b2c42;color:#a9bdd3;border:1px solid #304862}.mode button.active{background:#244f54;color:#80f0d1;border-color:#3b9b8d}.hint{font-size:12px;color:var(--muted)}
+.board-shell{overflow:auto;padding:5px;background:#0b1727;border:1px solid #2b4059;border-radius:12px}.board{display:grid;gap:3px;width:max-content;margin:auto;touch-action:manipulation}.cell{width:34px;height:34px;border-radius:6px;background:linear-gradient(145deg,#38536d,#263d56);border:1px solid #4a6680;box-shadow:inset 0 1px #ffffff16,0 2px 3px #0005;font-weight:900;font-size:15px;display:grid;place-items:center;user-select:none;transition:background .12s,transform .12s;padding:0}.cell:hover:not(.open){filter:brightness(1.2);transform:translateY(-1px)}.cell.open{background:#17283b;border:1px solid #253a50;box-shadow:none;cursor:default}.cell.flag{color:#ff7182}.cell.mine{background:#6a2839;color:#fff}.cell.bonus{background:#594b25;color:#ffdc82}.cell.revealed-mine{background:#a52e48}
+.n1{color:#7db9ff}.n2{color:#65dfad}.n3{color:#ff8a8a}.n4{color:#c2a6ff}.n5{color:#ffc06d}.n6{color:#75e4e5}.n7{color:#f1d5ff}.n8{color:#b7c7d8}
+.sidebar{display:grid;gap:12px}.panel{padding:15px}.panel h3{font-size:13px;letter-spacing:1px;margin:0 0 12px;color:#b8cce1}.event{display:flex;gap:10px;align-items:flex-start}.event-icon{font-size:23px}.event strong{font-size:13px;display:block}.event p{font-size:12px;color:var(--muted);line-height:1.55;margin:4px 0 0}.progress{height:7px;border-radius:20px;background:#263950;overflow:hidden;margin-top:10px}.progress span{height:100%;display:block;width:0;background:linear-gradient(90deg,#52d7b4,#b4ed8a);transition:width .2s}.inventory{display:grid;grid-template-columns:1fr 1fr;gap:7px}.item{background:#1c3047;border:1px solid #304a65;border-radius:10px;padding:9px;text-align:left}.item:disabled{opacity:.4;cursor:not-allowed}.item b{font-size:12px;display:block}.item span{font-size:11px;color:var(--muted)}.item em{float:right;color:var(--gold);font-style:normal}.log{font-size:11px;color:#9fb3c9;line-height:1.65;max-height:125px;overflow:auto}.log div{border-bottom:1px solid #26394e;padding:4px 0}.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:12px}.legend span{display:flex;align-items:center;gap:5px}.dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+.overlay{position:fixed;inset:0;background:#050b14bb;display:none;place-items:center;padding:20px;z-index:5}.overlay.show{display:grid}.modal{max-width:390px;width:100%;background:#17283d;border:1px solid #47617d;border-radius:18px;padding:25px;text-align:center;box-shadow:0 25px 80px #0009}.modal .big{font-size:45px}.modal h2{margin:8px 0}.modal p{color:#a9bdd1;font-size:13px;line-height:1.6}.modal .btn{margin-top:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#e9f8f3;color:#0b2925;padding:11px 17px;border-radius:12px;font-size:13px;font-weight:800;opacity:0;transition:.2s;pointer-events:none;z-index:8;box-shadow:0 8px 30px #0006}.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:#627b96;font-size:11px;margin-top:18px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.wrap{padding:15px 10px 28px}.cell{width:30px;height:30px;font-size:13px}.sidebar{grid-template-columns:1fr 1fr}.panel{padding:12px}.hint{width:100%}.top-actions .btn{padding:9px 10px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand"><div class="logo">✦</div><div><h1>MINESWEEPER: FRONTIER</h1><div class="sub">EXPLORE · SCAVENGE · SURVIVE</div></div></div>
+ <div class="top-actions"><button class="btn" id="soundBtn" title="효과음 켜기/끄기">🔇</button><button class="btn primary" id="restartBtn">새 원정 시작 ↻</button></div>
+</header>
+<section class="dashboard">
+ <div class="stat"><small>작전 시간</small><strong id="time">00:00</strong><div class="tiny">생존 기록</div></div>
+ <div class="stat"><small>남은 지뢰</small><strong id="minesLeft">12</strong><div class="tiny">깃발 기준</div></div>
+ <div class="stat"><small>획득 코인</small><strong id="coins">0 ◈</strong><div class="tiny">보급품 보상</div></div>
+ <div class="stat"><small>탐사 진행도</small><strong id="progressText">0%</strong><div class="tiny">안전 구역 탐색</div></div>
+</section>
+<div class="layout">
+ <main class="panel game-panel">
+  <div class="toolbar"><div class="mode"><button class="active" id="digMode">⛏ 탐색 모드</button><button id="flagMode">🚩 깃발 모드</button></div><div class="hint">칸 클릭: 탐색 · 우클릭: 깃발</div></div>
+  <div class="board-shell"><div class="board" id="board" aria-label="지뢰찾기 게임판"></div></div>
+  <div class="legend"><span><i class="dot" style="background:#38536d"></i>미탐색</span><span><i class="dot" style="background:#594b25"></i>보급품</span><span>🚩 지뢰 의심</span><span>✦ 중립 보급 지점</span></div>
+ </main>
+ <aside class="sidebar">
+  <section class="panel"><h3>📡 현장 상황</h3><div class="event"><div class="event-icon" id="eventIcon">🧭</div><div><strong id="eventTitle">탐사 대기 중</strong><p id="eventText">첫 칸을 열어 원정을 시작하세요. 첫 클릭은 안전합니다.</p></div></div><div class="progress"><span id="progressBar"></span></div></section>
+  <section class="panel"><h3>🎒 작전 장비</h3><div class="inventory">
+   <button class="item" id="scanBtn"><b>📡 지뢰 스캔 <em id="scanCount">1</em></b><span>닫힌 칸 주변 지뢰 수 표시</span></button>
+   <button class="item" id="shieldBtn"><b>🛡 보호막 <em id="shieldCount">1</em></b><span>지뢰 한 번 방어</span></button>
+   <button class="item" id="revealBtn"><b>🧭 정찰 드론 <em id="revealCount">1</em></b><span>안전한 칸 하나 탐색</span></button>
+   <button class="item" id="defuseBtn"><b>🧨 해체 키트 <em id="defuseCount">0</em></b><span>표시한 지뢰 하나 제거</span></button>
+  </div></section>
+  <section class="panel"><h3>📦 보급 타이머</h3><div class="event"><div class="event-icon">🎁</div><div><strong id="supplyTitle">첫 보급까지 30초</strong><p id="supplyText">보급 지점이 나타나면 금빛 칸을 열어 코인과 장비를 획득하세요.</p></div></div></section>
+  <section class="panel"><h3>🗒 탐사 기록</h3><div class="log" id="log"><div>작전 준비 완료. 안전한 칸을 찾아 전진하세요.</div></div></section>
+ </aside>
+</div>
+<footer>FRONTIER FIELD KIT · 단일 파일 브라우저 게임 · 진행 상황은 현재 플레이 중에 유지됩니다.</footer>
+</div>
+<div class="overlay" id="overlay"><div class="modal"><div class="big" id="modalIcon">💥</div><h2 id="modalTitle">작전 종료</h2><p id="modalText"></p><button class="btn primary" id="modalRestart">다시 도전하기</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+const W=12,H=10,MINES=12;
+let cells=[],started=false,ended=false,seconds=0,timer=null,supplyTimer=30,coins=0,flags=0,revealed=0,mode='dig',shield=1,scan=1,drone=1,defuse=0,sound=false,audio=null,toastTimer=null;
+const $=id=>document.getElementById(id), board=$('board');
+function log(msg){const d=document.createElement('div');d.textContent=msg;$('log').prepend(d)}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1900)}
+function beep(freq=500,dur=.07){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.value=freq;g.gain.value=.035;o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.stop(audio.currentTime+dur)}catch(e){}}
+function neighbors(i){let x=i%W,y=Math.floor(i/W),a=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;let nx=x+dx,ny=y+dy;if(nx>=0&&nx<W&&ny>=0&&ny<H)a.push(ny*W+nx)}return a}
+function init(){
+ clearInterval(timer);cells=Array.from({length:W*H},(_,i)=>({mine:false,open:false,flag:false,count:0,bonus:false,scan:false}));started=false;ended=false;seconds=0;supplyTimer=30;coins=0;flags=0;revealed=0;shield=1;scan=1;drone=1;defuse=0;mode='dig';$('log').innerHTML='<div>작전 준비 완료. 첫 클릭은 안전합니다.</div>';$('overlay').classList.remove('show');$('digMode').classList.add('active');$('flagMode').classList.remove('active');$('eventIcon').textContent='🧭';$('eventTitle').textContent='탐사 대기 중';$('eventText').textContent='첫 칸을 열어 원정을 시작하세요. 첫 클릭은 안전합니다.';board.style.gridTemplateColumns=`repeat(${W},34px)`;render();update();
+}
+function placeMines(first){let pool=cells.map((_,i)=>i).filter(i=>i!==first&&!neighbors(first).includes(i));for(let n=0;n<MINES;n++){let j=Math.floor(Math.random()*pool.length),i=pool.splice(j,1)[0];cells[i].mine=true}cells.forEach((c,i)=>{c.count=neighbors(i).filter(n=>cells[n].mine).length});}
+function start(first){started=true;placeMines(first);timer=setInterval(()=>{if(ended)return;seconds++;supplyTimer--;if(supplyTimer<=0){spawnSupply();supplyTimer=30}update()},1000);log('탐사 시작. 첫 지점 주변은 안전합니다.')}
+function spawnSupply(){let choices=cells.map((c,i)=>i).filter(i=>!c.open&&!c.mine&&!c.flag&&!c.bonus);if(!choices.length)return;let i=choices[Math.floor(Math.random()*choices.length)];cells[i].bonus=true;$('eventIcon').textContent='🎁';$('eventTitle').textContent='보급 지점 출현!';$('eventText').textContent='금빛 표시가 있는 칸을 열어 보급품을 확보하세요.';log('보급 지점이 지도에 나타났습니다.');render();beep(880,.15)}
+function openCell(i){if(ended||cells[i].open||cells[i].flag)return;if(!started)start(i);let c=cells[i];if(c.mine){if(shield>0){shield--;c.mine=false;c.open=true;revealed++;coins+=5;log('보호막이 지뢰 폭발을 막았습니다!');toast('🛡 보호막 발동! 지뢰를 무력화했습니다.');beep(260,.2);update();render();checkWin();return}c.open=true;render();lose();return}
+ reveal(i);if(c.bonus)collect(i);beep(560,.04);render();update();checkWin()}
+function reveal(i){let c=cells[i];if(c.open||c.flag||c.mine)return;c.open=true;revealed++;if(c.count===0){neighbors(i).forEach(n=>{if(!cells[n].mine&&!cells[n].open)reveal(n)})}}
+function collect(i){let c=cells[i];c.bonus=false;let reward=Math.random();if(reward<.45){coins+=10;toast('🪙 코인 +10 획득!');log('보급품 확보: 코인 10개')}else if(reward<.7){scan++;toast('📡 지뢰 스캔 +1');log('보급품 확보: 지뢰 스캔')}else if(reward<.88){drone++;toast('🧭 정찰 드론 +1');log('보급품 확보: 정찰 드론')}else{defuse++;toast('🧨 해체 키트 +1');log('보급품 확보: 해체 키트')}$('eventIcon').textContent='✅';$('eventTitle').textContent='보급품 확보 완료';$('eventText').textContent='다음 보급품은 잠시 후 도착합니다.';beep(780,.12)}
+function toggleFlag(i){if(ended||cells[i].open)return;cells[i].flag=!cells[i].flag;flags+=cells[i].flag?1:-1;beep(350,.04);render();update()}
+function render(){board.innerHTML='';cells.forEach((c,i)=>{let b=document.createElement('button');b.className='cell';b.setAttribute('aria-label',`행 ${Math.floor(i/W)+1}, 열 ${i%W+1}`);if(c.open){b.classList.add('open');if(c.mine){b.classList.add('mine');b.textContent='✹'}else if(c.count){b.textContent=c.count;b.classList.add('n'+c.count)}}else if(c.flag){b.classList.add('flag');b.textContent='🚩'}else if(c.bonus){b.classList.add('bonus');b.textContent='✦'}if(c.scan&&!c.open){b.style.outline='2px solid #ffcf70';b.title='스캔된 지점'}b.addEventListener('click',()=>{if(mode==='flag')toggleFlag(i);else openCell(i)});b.addEventListener('contextmenu',e=>{e.preventDefault();toggleFlag(i)});board.appendChild(b)})}
+function update(){ $('time').textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;$('minesLeft').textContent=MINES-flags;$('coins').textContent=coins+' ◈';let p=Math.floor(revealed/(W*H-MINES)*100);$('progressText').textContent=p+'%';$('progressBar').style.width=p+'%';$('scanCount').textContent=scan;$('shieldCount').textContent=shield;$('revealCount').textContent=drone;$('defuseCount').textContent=defuse;$('scanBtn').disabled=scan<=0||ended;$('shieldBtn').disabled=shield<=0||ended;$('revealBtn').disabled=drone<=0||ended;$('defuseBtn').disabled=defuse<=0||ended;$('supplyTitle').textContent=`다음 보급까지 ${supplyTimer}초`}
+function lose(){ended=true;clearInterval(timer);cells.forEach(c=>{if(c.mine)c.open=true});render();$('modalIcon').textContent='💥';$('modalTitle').textContent='작전 실패';$('modalText').textContent=`지뢰를 밟았습니다. ${Math.floor(seconds/60)}분 ${seconds%60}초 동안 탐사했고 코인 ${coins}개를 모았습니다.`;$('overlay').classList.add('show');log('지뢰 폭발. 작전 종료.');beep(100,.4)}
+function win(){ended=true;clearInterval(timer);$('modalIcon').textContent='🏆';$('modalTitle').textContent='탐사 성공!';$('modalText').textContent=`모든 안전 구역을 확보했습니다! 기록 ${Math.floor(seconds/60)}분 ${seconds%60}초 · 코인 ${coins}개`;$('overlay').classList.add('show');log('모든 안전 구역 확보. 작전 성공!');beep(900,.3)}
+function checkWin(){if(revealed>=W*H-MINES)win()}
+function useScan(){if(scan<=0||ended)return;scan--;let candidates=cells.map((c,i)=>i).filter(i=>!c.open&&!c.flag);if(!candidates.length)return;let i=candidates[Math.floor(Math.random()*candidates.length)];cells[i].scan=true;toast(`📡 선택 지점 주변 지뢰 ${cells[i].count}개`);log(`스캔 결과: 선택 지점 주변 지뢰 ${cells[i].count}개`);render();update()}
+function useDrone(){if(drone<=0||ended)return;let safe=cells.map((c,i)=>i).filter(i=>!c.open&&!c.flag&&!c.mine);if(!safe.length){toast('정찰 가능한 안전 지점이 없습니다.');return}drone--;let i=safe[Math.floor(Math.random()*safe.length)];if(!started)start(i);reveal(i);if(cells[i].bonus)collect(i);toast('🧭 정찰 드론이 안전 구역을 확보했습니다.');log('정찰 드론이 안전한 칸 하나를 탐색했습니다.');render();update();checkWin()}
+function useDefuse(){if(defuse<=0||ended)return;let flagged=cells.map((c,i)=>i).filter(i=>c.flag&&c.mine);if(!flagged.length){toast('먼저 지뢰가 있다고 생각하는 칸에 깃발을 꽂으세요.');return}let i=flagged[0];cells[i].mine=false;cells[i].flag=false;cells[i].open=true;cells[i].count=0;flags--;defuse--;revealed++;cells.forEach((c,j)=>c.count=neighbors(j).filter(n=>cells[n].mine).length);toast('🧨 지뢰 해체 성공!');log('해체 키트로 표시된 지뢰를 제거했습니다.');render();update();checkWin()}
+$('restartBtn').onclick=init;$('modalRestart').onclick=init;$('digMode').onclick=()=>{mode='dig';$('digMode').classList.add('active');$('flagMode').classList.remove('active')};$('flagMode').onclick=()=>{mode='flag';$('flagMode').classList.add('active');$('digMode').classList.remove('active')};$('scanBtn').onclick=useScan;$('shieldBtn').onclick=()=>{toast(shield?'보호막은 지뢰 폭발 시 자동 발동합니다.':'보호막이 없습니다.')};$('revealBtn').onclick=useDrone;$('defuseBtn').onclick=useDefuse;$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'🔊':'🔇';beep(650,.08)};
+init();
+})();
+</script>
+</body>
+</html>
